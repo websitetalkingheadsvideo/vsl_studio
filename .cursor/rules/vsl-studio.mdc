@@ -1,0 +1,36 @@
+---
+description: Talking Heads VSL Studio — Electron split-screen VSL recorder
+alwaysApply: true
+---
+
+# VSL Studio (Talking Heads)
+
+Electron desktop app: split-screen VSL recorder (screen/window + webcam), teleprompter, takes, ffmpeg export to edit-ready MP4.
+
+## Stack
+
+- Electron (main / preload / renderer — vanilla JS, no React)
+- `ffmpeg-static` for CFR H.264 + AAC conform on save
+- Windows-first (PPT COM control is Windows-only)
+
+## Source map
+
+| File | Role |
+|------|------|
+| `main.js` | Window, IPC, deck offscreen, save/ffmpeg, PPT COM |
+| `preload.js` | `window.vsl` bridge (contextIsolation) |
+| `renderer.js` | UI, capture, canvas composite, teleprompter, takes |
+| `index.html` / `styles.css` | UI shell |
+
+## Tiers
+
+- **Basic**: fixed 50/50 split, watermark locked on
+- **Pro**: layouts (incl. PiP), deck, cues, PPT remote, watermark control
+- Dev: `localStorage 'vsl.tier' = 'basic'|'pro'`
+
+## Agent defaults
+
+- Prefer small diffs in the existing vanilla JS — don't rewrite to React/TS unless asked
+- Keep `contextIsolation: true`, `nodeIntegration: false`
+- Plans in `tmp/`; no commits unless asked
+- Raise errors explicitly — no silent fallbacks that hide save/ffmpeg failures

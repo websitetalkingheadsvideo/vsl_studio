@@ -1,0 +1,68 @@
+========================================================
+  VSL STUDIO  -  BETA  (v1.0.0-beta.20)
+  Split-screen VSL recorder by Talking Heads
+========================================================
+
+Thanks for helping test this!
+
+VSL Studio records a split-screen video -- your screen (or a single window) on
+one side, your webcam on the other -- with a built-in teleprompter. Film VSLs
+fast: no OBS, no editing timeline.
+
+
+--------------------------------------------------------
+NEW IN THIS BUILD (thanks to your feedback!)
+--------------------------------------------------------
+- PICTURE-IN-PICTURE layout: your camera as a small bubble floating over a
+  full-screen presentation -- DRAG it anywhere to keep it out of the way.
+  (Layout tab -> "Picture-in-picture".)
+- SET A SAVE FOLDER in advance so recordings save straight there, no pop-up.
+  (Setup tab -> Recording -> "Save location".)
+- MIC LEVEL METER under the Microphone picker, so you can see your mic is live
+  before you hit record.
+
+
+--------------------------------------------------------
+1)  INSTALL   (Windows 10 or 11, 64-bit)
+--------------------------------------------------------
+1. Double-click  "VSL Studio Setup 1.0.0-beta.20.exe".
+
+2. Windows may show a blue box: "Windows protected your PC."  This is EXPECTED
+   for a beta app that isn't code-signed yet -- it is safe. Click:
+
+        More info   ->   Run anyway
+
+3. Finish the installer. Launch "VSL Studio" from your Desktop or Start Menu.
+
+   >> Windows only. It will NOT run on a Mac. <<
+
+
+--------------------------------------------------------
+2)  HOW TO USE IT
+--------------------------------------------------------
+Everything is inside the app -- click the
+
+        ❔  Help & instructions
+
+button at the BOTTOM of the control panel. It walks you through recording a VSL
+in 4 steps, the layouts, script cues, using your own PowerPoint, and more.
+
+Quick version:
+  1. SETUP tab      -> choose what to display + your camera and mic
+  2. TELEPROMPTER   -> paste your script
+  3. Press ● Record -> read -> ■ Stop
+  4. TAKES tab      -> Save (you get an edit-ready MP4)
+
+
+--------------------------------------------------------
+3)  FOUND A BUG?   (this is the important part!)
+--------------------------------------------------------
+Please send:
+  - What you were doing, step by step
+  - What you expected vs. what actually happened
+  - A screenshot if possible  (Windows key + Shift + S  to snip)
+  - Whether you're on Windows 10 or 11
+
+Email:   jed@websitetalkingheads.com
+
+Thanks for testing!  -- Talking Heads

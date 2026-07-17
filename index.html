@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self'; script-src 'self'" />
+  <title>Talking Heads — VSL Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <div class="brand-title">VSL Studio</div>
+        <div class="brand-sub">Talking Heads <span id="appVersion"></span> <span id="appTier" class="tier-badge"></span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="licenseBtn" class="btn btn-ghost btn-sm">License</button>
+      <div id="recStatus" class="rec-status hidden"><span class="rec-dot"></span><span id="recTime">00:00</span></div>
+      <button id="recordBtn" class="btn btn-record">● Record</button>
+      <button id="stopBtn" class="btn btn-stop hidden">■ Stop</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Stage -->
+    <section class="stage-wrap">
+      <!-- Teleprompter band — sits ABOVE the video, up near the webcam lens.
+           Never recorded (it's a DOM element, not the canvas). -->
+      <div id="prompter" class="prompter hidden">
+        <div id="prompterInner" class="prompter-inner"></div>
+        <div class="prompter-readline"></div>
+      </div>
+
+      <div id="stage" class="stage">
+        <canvas id="preview" width="1920" height="1080"></canvas>
+        <div id="countdown" class="countdown hidden"><span id="countNum">3</span></div>
+
+        <div id="stageHint" class="stage-hint">
+          <div class="hint-card">
+            <h2>Let's set up your shot</h2>
+            <div class="hint-sub">Four quick steps and you're recording.</div>
+            <ol>
+              <li>Pick a <b>screen or window</b> for the slide side</li>
+              <li>Choose your <b>camera</b> and <b>mic</b></li>
+              <li>Paste your script into the <b>teleprompter</b></li>
+              <li>Hit <b>Record</b></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">
+        <span id="layoutCaption">16:9 · 50/50 · screen left · camera right</span>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <aside class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="setup">Setup</button>
+        <button class="tab" data-tab="layout">Layout</button>
+        <button class="tab" data-tab="prompter">Teleprompter</button>
+        <button class="tab" data-tab="takes">Takes</button>
+      </div>
+
+      <!-- ============ SETUP ============ -->
+      <div class="tabpage active" data-page="setup">
+
+        <div class="section">
+          <div class="section-title">Choose what to display</div>
+
+          <div class="opt-row" id="grpDeck">
+            <span class="opt-label">HTML slide deck <span class="pro-tag">Pro</span></span>
+            <button id="deckBtn" class="btn btn-sm">Choose deck…</button>
+          </div>
+          <div id="deckLabel" class="chosen muted"></div>
+          <div class="row deck-controls hidden" id="deckControls" style="margin-top:8px">
+            <button id="deckPrev" class="btn btn-sm">◀ Back</button>
+            <button id="deckNext" class="btn btn-sm">Next ▶</button>
+            <button id="deckClear" class="btn btn-ghost btn-sm">Remove</button>
+          </div>
+          <div class="field checkbox deck-controls hidden" id="deckFitRow" style="margin-top:10px">
+            <label><input type="checkbox" id="deckFit" /> Keep slide shape (letterbox instead of reflow)</label>
+          </div>
+
+          <div class="opt-row" style="margin-top:14px">
+            <span class="opt-label">Screen / Window / PowerPoint</span>
+            <button id="pickScreenBtn" class="btn btn-sm">Select source…</button>
+          </div>
+          <div id="screenLabel" class="chosen muted">None selected</div>
+
+          <div class="field checkbox" id="grpPpt" style="margin-top:16px;margin-bottom:0">
+            <label><input type="checkbox" id="pptMode" /> Enable PPT teleprompter controls <span class="pro-tag">Pro</span></label>
+            <div id="pptControls" class="hidden" style="margin-top:10px">
+              <div class="row">
+                <button id="pptPrevBtn" class="btn btn-sm">◀ Back</button>
+                <button id="pptNextBtn" class="btn btn-sm">Next ▶</button>
+                <button id="pptTestBtn" class="btn btn-ghost btn-sm">Test link</button>
+              </div>
+              <div id="pptStatus" class="chosen muted" style="margin-top:8px">Not connected.</div>
+              <details class="help" style="margin-top:8px">
+                <summary>How it works</summary>
+                <div class="help-body">
+                  Run your <b>.pptx</b> as a windowed slideshow (Slide Show → Set Up Slide Show →
+                  <b>“Browsed by an individual (window)”</b>), start it, then <b>Select source…</b> and pick
+                  that window. <code>[NEXT]</code> advances bullets &amp; slides; <code>[SLIDE n]</code> jumps.
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Camera &amp; audio</div>
+          <div class="field">
+            <label for="camSelect">Camera</label>
+            <select id="camSelect"></select>
+            <div id="camError" class="chosen cam-error hidden"></div>
+            <button id="camRetry" class="btn btn-block hidden" style="margin-top:8px">↻ Reconnect camera</button>
+          </div>
+          <div class="field">
+            <label for="micSelect">Microphone</label>
+            <select id="micSelect"></select>
+            <div class="mic-meter" id="micMeter" title="Live microphone level"><div class="mic-meter-bar" id="micMeterBar"></div></div>
+          </div>
+          <div class="field checkbox">
+            <label><input type="checkbox" id="mirrorCam" /> Mirror my camera</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Recording</div>
+          <div class="field">
+            <label for="countdownSelect">Countdown before record</label>
+            <select id="countdownSelect">
+              <option value="0">Off</option>
+              <option value="3" selected>3 seconds</option>
+              <option value="5">5 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Save location</label>
+            <div class="opt-row">
+              <span id="saveFolderLabel" class="chosen muted save-path">Ask each time</span>
+              <button id="saveFolderBtn" class="btn btn-sm">Choose folder…</button>
+            </div>
+            <button id="saveFolderClear" class="btn btn-ghost btn-sm hidden" style="margin-top:6px">Clear (ask each time)</button>
+          </div>
+
+          <div class="pro-group" id="grpWatermark" style="margin-bottom:0">
+            <div class="pro-head">Watermark <span class="pro-tag">Pro</span></div>
+            <div class="field" id="watermarkField" style="margin-bottom:0">
+              <div class="field checkbox" style="margin-bottom:10px">
+                <label><input type="checkbox" id="watermarkOn" /> Show a watermark on recordings</label>
+              </div>
+              <label for="logoUpload">Your logo (optional)</label>
+              <input type="file" id="logoUpload" accept="image/png,image/jpeg,image/*" />
+              <div id="logoLabel" class="chosen muted">Defaults to the Talking Heads mark.</div>
+              <button id="logoClear" class="btn btn-ghost btn-sm hidden" style="margin-top:8px">Remove my logo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ LAYOUT ============ -->
+      <div class="tabpage" data-page="layout">
+        <div class="section">
+          <div class="section-title">Frame</div>
+          <div class="field">
+            <label>Layout</label>
+            <div class="seg seg-vert">
+              <button class="seg-btn active" data-mode="split">Split screen</button>
+              <button class="seg-btn" data-mode="camera">Camera only</button>
+              <button class="seg-btn" data-mode="screen">Screen only</button>
+              <button class="seg-btn" data-mode="pip">Picture-in-picture</button>
+            </div>
+          </div>
+          <div id="pipOnly" class="hidden">
+            <div class="field">
+              <label id="pipSizeLabel">Camera bubble size — 28%</label>
+              <input type="range" id="pipSize" min="12" max="45" value="28" step="1" />
+            </div>
+            <p class="chosen muted" style="margin:0 0 4px">Drag the camera bubble in the preview to reposition it.</p>
+          </div>
+          <div class="field">
+            <label>Orientation</label>
+            <div class="seg">
+              <button class="seg-btn active" data-orient="16:9">16:9 Wide</button>
+              <button class="seg-btn" data-orient="9:16">9:16 Vertical</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Split</div>
+          <div id="splitOnly">
+            <div class="field">
+              <label id="ratioLabel">Camera size — 50%</label>
+              <input type="range" id="ratio" min="20" max="80" value="50" step="5" />
+            </div>
+            <div class="field checkbox">
+              <label><input type="checkbox" id="swapSides" /> Swap sides (camera first)</label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="bgColor">Letterbox background</label>
+            <input type="color" id="bgColor" value="#000000" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ TELEPROMPTER ============ -->
+      <div class="tabpage" data-page="prompter">
+        <div class="section">
+          <div class="field">
+            <label for="scriptText">Script</label>
+            <textarea id="scriptText" rows="8" placeholder="Paste your VSL script here…"></textarea>
+          </div>
+          <div class="row" style="margin-bottom:14px">
+            <button id="promptPlay" class="btn btn-block">▶ Start scroll</button>
+            <button id="promptReset" class="btn btn-ghost">↺ Reset</button>
+          </div>
+          <div class="field">
+            <label id="speedLabel">Scroll speed — 12</label>
+            <input type="range" id="promptSpeed" min="3" max="45" value="12" step="1" />
+          </div>
+          <div class="field">
+            <label id="fontLabel">Font size — 34px</label>
+            <input type="range" id="promptFont" min="18" max="72" value="34" step="2" />
+          </div>
+          <div class="field checkbox" style="margin-bottom:0">
+            <label><input type="checkbox" id="promptShow" checked /> Show teleprompter</label>
+            <label><input type="checkbox" id="promptMirror" /> Mirror text (for glass teleprompters)</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="pro-group" id="promptSizeField" style="margin-bottom:0">
+            <div class="pro-head">Teleprompter size <span class="pro-tag">Pro</span></div>
+            <div class="field">
+              <label id="promptWidthLabel">Width — 600 px</label>
+              <input type="range" id="promptWidth" min="340" max="1100" value="600" step="20" />
+            </div>
+            <div class="field">
+              <label id="promptDepthLabel">Depth — 200 px</label>
+              <input type="range" id="promptDepth" min="120" max="420" value="200" step="10" />
+            </div>
+            <button id="promptSizeReset" class="btn btn-ghost btn-sm">↺ Reset size</button>
+          </div>
+        </div>
+
+        <div class="section" style="border-bottom:none;padding-bottom:0;margin-bottom:0">
+          <details class="help" id="grpCues">
+            <summary>Script cue cheat sheet</summary>
+            <div class="help-body" id="cueTip">
+              Type these anywhere in your script — they fire automatically as they scroll past the read line.<br><br>
+              <code>[NEXT]</code> next step · <code>[SLIDE 7]</code> jump to slide 7<br>
+              <code>[SPLIT]</code> even split · <code>[SPLIT 40]</code> camera 40% (20–80)<br>
+              <code>[CAM]</code> camera only · <code>[SCREEN]</code> slides only<br>
+              <code>[SWAP]</code> flip sides · <code>[CAM LEFT/RIGHT/TOP/BOTTOM]</code> place the camera
+            </div>
+          </details>
+          <p class="chosen muted" style="margin-top:12px">The teleprompter is for your eyes only — it's never in the recording.</p>
+        </div>
+      </div>
+
+      <!-- ============ TAKES ============ -->
+      <div class="tabpage" data-page="takes">
+        <div id="takesEmpty" class="muted">No takes yet. Your recordings will appear here.</div>
+        <div id="takesList" class="takes"></div>
+      </div>
+
+      <div class="panel-footer">
+        <button id="helpBtn" class="btn btn-ghost btn-block">❔ Help &amp; instructions</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Screen source picker -->
+  <div id="pickerModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Choose what to show</h3>
+        <button id="refreshSources" class="btn btn-ghost btn-sm">↻ Refresh</button>
+        <button id="closePicker" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="sourceGrid" class="source-grid"></div>
+    </div>
+  </div>
+
+  <!-- License activation -->
+  <div id="activationModal" class="modal hidden">
+    <div class="modal-card" style="width:min(460px,92vw)">
+      <div class="modal-head">
+        <h3>Activate VSL Studio</h3>
+        <button id="closeActivation" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="activation-body" style="padding:20px">
+        <p class="note">Enter the license key from your purchase email to activate this computer. Your plan: <b id="activationTier">—</b>.</p>
+        <div class="field">
+          <label for="licenseKey">License key</label>
+          <input type="text" id="licenseKey" placeholder="THVS-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+        </div>
+        <div id="activationMsg" class="chosen muted"></div>
+        <div class="row" style="margin-top:14px">
+          <button id="activateBtn" class="btn btn-primary btn-block">Activate</button>
+          <button id="skipActivation" class="btn btn-ghost">Skip for now</button>
+        </div>
+        <p class="note-sm">No key? <b>Basic</b> comes with the VSL script package; <b>Pro</b> is a paid upgrade.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & instructions -->
+  <div id="helpModal" class="modal hidden">
+    <div class="modal-card" style="width:min(640px,94vw)">
+      <div class="modal-head">
+        <h3>Help &amp; instructions</h3>
+        <button id="closeHelp" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="help-doc">
+        <h4>Record a VSL in 4 steps</h4>
+        <ol>
+          <li><b>Setup tab</b> — choose what to display (an HTML slide deck, or a screen / window / PowerPoint), then pick your camera and mic.</li>
+          <li><b>Teleprompter tab</b> — paste your script and set the speed. It's only visible to you — never in the recording.</li>
+          <li><b>Record</b> — press ● Record (a countdown runs), read your script, then ■ Stop.</li>
+          <li><b>Takes tab</b> — review and Save. Your file saves as an edit-ready MP4 (imports into any editor with audio).</li>
+        </ol>
+
+        <h4>Layout</h4>
+        <p>In the <b>Layout tab</b>: Split screen / Camera only / Screen only, Wide (16:9) or Vertical (9:16), and the split amount.</p>
+
+        <h4>Script cues <span class="pro-tag">Pro</span></h4>
+        <p>Type these anywhere in your script — they fire automatically as you read:</p>
+        <ul class="cue-list">
+          <li><code>[NEXT]</code> next step</li>
+          <li><code>[SLIDE 7]</code> jump to slide 7</li>
+          <li><code>[SPLIT]</code> even split · <code>[SPLIT 40]</code> camera 40%</li>
+          <li><code>[CAM]</code> camera only · <code>[SCREEN]</code> slides only</li>
+          <li><code>[SWAP]</code> flip sides · <code>[CAM LEFT/RIGHT/TOP/BOTTOM]</code></li>
+        </ul>
+
+        <h4>Use your own PowerPoint <span class="pro-tag">Pro</span></h4>
+        <p>Run your <b>.pptx</b> as a windowed slideshow (Slide Show → Set Up Slide Show → “Browsed by an individual (window)”), start it, <b>Select source…</b> and pick that window, then tick <b>Enable PPT teleprompter controls</b>. Your cues advance it.</p>
+
+        <h4>Physical teleprompter</h4>
+        <p>Tick <b>Mirror text</b> in the Teleprompter tab for glass / beam-splitter rigs.</p>
+
+        <p class="help-foot">Questions or a bug? Email <b>jed@websitetalkingheads.com</b></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+---
+description: Electron main/preload IPC and security patterns
+globs: "{main,preload}.js"
+alwaysApply: false
+---
+
+# Main / preload
+
+- All privileged APIs go through `ipcMain.handle` + `preload.js` → `window.vsl`
+- Never enable `nodeIntegration` in the renderer
+- Deck uses a hidden offscreen `BrowserWindow`; destroy it on main window close / quit
+- Save path: raw MediaRecorder blob → temp → ffmpeg CFR 30fps H.264/AAC → `.mp4`
+- On ffmpeg failure: keep a `-RAW.webm` beside the target (do not drop the take)
+- Single-instance lock must stay — second launch focuses existing window (webcam exclusivity)
+- `VSL_SOFTWARE=1` forces software rendering; `VSL_DEBUG` / `VSL_HEADLESS` enable diag log

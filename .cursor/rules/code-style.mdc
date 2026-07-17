@@ -1,0 +1,24 @@
+---
+description: Coding standards for VSL Studio
+alwaysApply: true
+---
+
+# Code style
+
+- Match existing vanilla JS style in `main.js` / `renderer.js` / `preload.js`
+- Comments in English; keep comments that document non-obvious Windows/Electron gotchas
+- Prefer small focused functions; classes only for external connectors
+- Do not mutate shared state unexpectedly — update `state` / DOM deliberately
+- No default parameter values in new functions — make params explicit
+- Strict intentionality over abstractions — no framework rewrite unless requested
+
+## Errors
+
+- Surface save/ffmpeg/deck/PPT failures to the user with actionable messages
+- No catch-all that swallows root cause
+- Keep the RAW fallback on conform failure
+
+## Dependencies
+
+- Add packages via `package.json` + npm in this folder
+- Keep `ffmpeg-static` unpackable for packaged builds (`app.asar.unpacked`)

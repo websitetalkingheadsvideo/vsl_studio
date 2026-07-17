@@ -1,0 +1,26 @@
+---
+description: Renderer, teleprompter cues, and layout conventions
+globs: "{renderer.js,index.html,styles.css}"
+alwaysApply: false
+---
+
+# Renderer
+
+- Canvas composites screen/deck + camera; teleprompter is DOM-only (never recorded)
+- Layout modes: `split` | `camera` | `screen` | `pip` — gate with `ENT.*` / `IS_PRO`
+- State lives in the `state` object at top of `renderer.js`; persist prefs via `localStorage` (`vsl.*`)
+
+## Teleprompter cues (Pro)
+
+Inline script markers (fired when they cross the read line):
+
+- `[NEXT]` / `[BACK]` — deck or PPT step
+- `[SLIDE n]` — goto slide n
+- `[SWAP]` / `[CAM LEFT|RIGHT|TOP|BOTTOM]` — layout switches
+
+Keep cue parsing and fire logic in sync with deck/PPT command paths in `main.js`.
+
+## Recording
+
+- Countdown → MediaRecorder → Takes tab → Save (always MP4 via main)
+- Unsaved takes live only in memory; closing must confirm if any exist

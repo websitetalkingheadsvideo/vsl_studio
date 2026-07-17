@@ -1,0 +1,20 @@
+{
+  "name": "talkingheads-vsl-studio",
+  "version": "1.0.0-beta.20",
+  "description": "Dead-simple split-screen VSL recorder (selectable screen + webcam) with teleprompter, takes, and one-click export.",
+  "main": "main.js",
+  "author": "Talking Heads",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "postinstall": "node -e \"try{require('ffmpeg-static')}catch(e){process.exit(0)}\""
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^36.4.0"
+  }
+}

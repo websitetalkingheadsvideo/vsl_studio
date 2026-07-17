@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+credentials.json
+
+# Build / Electron
+dist/
+build/
+out/
+*.log
+vsl-diag.log
+
+# Installers (large binaries — keep outside git or release artifacts)
+*.exe
+!**/ffmpeg.exe
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+*.swp
+
+# Scratch / local extracts
+tmp/
+!tmp/.gitkeep
+
+# Recorded takes (local only)
+takes/
+!takes/.gitkeep
+
+# Heavy media
+content/**/assets/**/*.mp4
+content/**/assets/**/*.wav
+content/**/assets/**/*.mp3
+content/**/assets/**/*.webm
+!content/**/assets/**/.gitkeep
+
+# Local MCP paths (machine-specific)
+.cursor/mcp.json
